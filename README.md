@@ -10,6 +10,7 @@ Aplicativo instalável (PWA) para **executar os 480 hinos do Hinário nº 5 em v
   - O tom é transposto automaticamente para as posições mais fáceis do violão (dá para mudar com − / + ou escolher "Original com capotraste" nas configurações).
 - **Duas vozes/aparências de violão**: **náilon** (clássico, madeira clara, som quente) e **aço** (folk, sunburst escuro, som brilhante). O som é sintetizado no próprio aparelho (nenhum arquivo de áudio).
 - **Técnicas na melodia**: o arranjo inclui **hammer-on (H)** e **slide (sl)** em trechos adequados (marcados na tablatura); a nota de chegada recebe um adorno rápido (nota anterior re-tocada + hammer ou slide).
+- **Baixar PDF** (botão **⬇ PDF** na barra de cima da área de execução): gera um PDF A4 paisagem do hino como está sendo executado (tom, capotraste, dedilhado e tablatura atuais), uma página por tela da partitura, mais uma página de **letra completa** (todas as estrofes e o coro). Todas as páginas levam a marca d'água **Wesley Capucho**: pequena no rodapé e várias marcas diagonais quase transparentes ao longo da página. Funciona offline, sem bibliotecas externas.
 - **Modo vídeo** (botão ⛶): esconde as barras e deixa só a partitura 16:9 + violão, para gravar a tela.
 
 ## Como publicar no GitHub Pages (pelo celular)
@@ -30,6 +31,7 @@ Aplicativo instalável (PWA) para **executar os 480 hinos do Hinário nº 5 em v
 | `sheet.js` | partitura 16:9: pauta, letra, diagramas e tablatura |
 | `guitar.js` | violão animado (náilon e aço) |
 | `audio.js` | síntese do violão (Karplus-Strong) e reprodução sincronizada |
+| `pdf.js` | exportação em PDF com marca d'água (para trocar o nome, altere `MARK` no início do arquivo) |
 | `vexflow.js` | biblioteca de notação musical (VexFlow 4.2.5, licença MIT) |
 | `hinos.json` | os 480 hinos convertidos dos MXL (melodia, letra, acordes, repetições) |
 | `manifest.webmanifest`, `sw.js` | PWA instalável e funcionamento offline |
