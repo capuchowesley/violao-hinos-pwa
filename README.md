@@ -14,7 +14,7 @@ Aplicativo instalável (PWA) para **executar os 480 hinos do Hinário nº 5 em v
 - **Modo vídeo** (botão ⛶): esconde as barras e deixa só a partitura 16:9 + violão, para gravar a tela.
 
 ## Baixar vídeo editado (botão 🎬 Vídeo)
-Na área de execução, toque em **🎬 Vídeo**: o app toca o hino e grava sozinho, com o som do violão, um arquivo **MP4/WebM** que baixa no final. A edição é contínua: **título animado** (Hino 194 / Fingerstyle CCB / by Wesley Capucho), **CTAs** em ciclo (inscrição, like, compartilhar, pedir hino), **marca d'água** (logo) e, no fim, a **tela de venda com a sua voz** (`audio/venda.mp3`). Em ⚙ Configurações (Vídeo) escolha: *partitura e depois só o violão* (padrão), só a partitura ou só o violão; e ligue/desligue a edição. Textos, tempos, cores e posições: `edicao-config.js`. Mantenha a tela aberta durante a gravação.
+Na área de execução, toque em **🎬 Vídeo**: o app toca o hino e grava sozinho, com o som do violão, um arquivo **MP4/WebM** que baixa no final. A edição é contínua: **título animado** (Hino 194 / Fingerstyle CCB / por Wesley Capucho), **CTAs** em ciclo (inscrição, like, compartilhar, pedir hino), **marca d'água** (logo) e, no fim, a **tela de venda com a sua voz** (`audio/venda.mp3`). Em ⚙ Configurações (Vídeo) escolha: *partitura e depois só o violão* (padrão), só a partitura ou só o violão; e ligue/desligue a edição. Textos, tempos, cores e posições: `edicao-config.js`. Mantenha a tela aberta durante a gravação.
 
 ## Como publicar no GitHub Pages (pelo celular)
 

@@ -8,7 +8,7 @@
   'use strict';
   var C = root.EDICAO_CFG || {};
   var NS = 'http://www.w3.org/2000/svg';
-  var SANS = 'Montserrat,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+  var SANS = 'MontserratCCB,Montserrat,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
   var SERIF = 'Georgia,"Times New Roman","DejaVu Serif",serif';
   var EMOJI = ',"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji"';
   var SHEET_CSS = '.col rect{opacity:.95}.col.on rect{fill:#ffd98a !important;opacity:1}.col.on .fret{fill:#7a1500}.syl.on text{fill:#a3361a}.syl.on{font-weight:bold}';
@@ -42,9 +42,14 @@
   var st = null;      // estado da gravação em andamento
 
   /* ---------- vistas: partitura e violão ---------- */
+  // cartão (medido no quadro de referência 1280x720: margem ~12 px, cantos de raio ~42 px)
+  function card(W, H) {
+    var m = Math.round(W * 0.0098), w = W - 2 * m, h = Math.round(w * 9 / 16);
+    return { x: m, y: Math.round((H - h) / 2), w: w, h: h, r: Math.round(H * 0.0587) };
+  }
   function drawSheet(c, W, H) {
-    var cur = st.cur, page = cur.sheet.pages[cur.pageIdx];
-    var m = Math.round(W * 0.0125), rw = W - 2 * m, rh = Math.round(rw * 9 / 16), rx = m, ry = Math.round((H - rh) / 2), k = rw / 1920;
+    var cur = st.cur, page = cur.sheet.pages[cur.pageIdx], cd = card(W, H);
+    var rx = cd.x, ry = cd.y, rw = cd.w, rh = cd.h, k = rw / 1920;
     if (page) {
       var key = cur.pageIdx + '|' + cur.verse + '|' + page._act;
       if (!st.sBusy && key !== st.sKey) {
@@ -53,7 +58,7 @@
           .then(function (im) { st.sImg = im; st.sPage = pi; st.sBusy = false; }, function () { st.sBusy = false; st.sKey = ''; });
       }
     }
-    c.save(); rr(c, rx, ry, rw, rh, 26 * H / 1080); c.clip();
+    c.save(); rr(c, rx, ry, rw, rh, cd.r); c.clip();
     c.fillStyle = '#e8d2a6'; c.fillRect(rx, ry, rw, rh);
     if (st.sImg) c.drawImage(st.sImg, rx, ry, rw, rh);
     if (page && st.sImg && st.sPage === cur.pageIdx) {   // cabeça de reprodução
@@ -68,46 +73,52 @@
   }
 
   function drawGuitar(c, W, H) {
-    var S = st.S, pal = PANEL[S.voice] || PANEL.nylon;
+    var S = st.S, pal = PANEL[S.voice] || PANEL.nylon, cd = card(W, H);
+    c.save(); rr(c, cd.x, cd.y, cd.w, cd.h, cd.r); c.clip();
     var g = c.createRadialGradient(W / 2, H / 2, H * 0.1, W / 2, H / 2, H * 0.9); g.addColorStop(0, pal[0]); g.addColorStop(1, pal[1]);
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = g; c.fillRect(cd.x, cd.y, cd.w, cd.h);
     var gs = document.querySelector('#guitarWrap svg');
-    var gw = Math.round(W * 0.96), gh = Math.round(gw * 520 / 1080), gx = Math.round((W - gw) / 2), gy = Math.round((H - gh) / 2 + H * 0.02);
+    var gw = Math.round(cd.w * 0.96), gh = Math.round(gw * 520 / 1080), gx = Math.round(cd.x + (cd.w - gw) / 2), gy = Math.round(cd.y + (cd.h - gh) / 2 + H * 0.03);
     if (gs && !st.gBusy) {
       st.gBusy = true;
       rasterize(gs, gw, gh, { viewBox: '0 66 1080 520' }).then(function (im) { st.gImg = im; st.gBusy = false; }, function () { st.gBusy = false; });
     }
     if (st.gImg) c.drawImage(st.gImg, gx, gy, gw, gh);
-    // cabeçalho
-    var h = st.cur.h; c.save(); c.textBaseline = 'alphabetic';
+    var h = st.cur.h, tx = cd.x + Math.round(W * 0.03); c.textBaseline = 'alphabetic';
     c.fillStyle = '#f6ecd2'; c.font = 'bold ' + Math.round(H * 0.043) + 'px ' + SERIF;
-    c.fillText(h.n + ' — ' + (/^["“]/.test(h.t) ? h.t : '"' + h.t + '"'), Math.round(W * 0.03), Math.round(H * 0.075), W * 0.62);
+    c.fillText(h.n + ' — ' + (/^["“]/.test(h.t) ? h.t : '"' + h.t + '"'), tx, cd.y + Math.round(H * 0.075), W * 0.55);
     c.fillStyle = 'rgba(246,236,210,.7)'; c.font = 'italic ' + Math.round(H * 0.025) + 'px ' + SERIF;
-    c.fillText('Fingerstyle · ' + (S.voice === 'aco' ? 'Violão de aço' : 'Violão de náilon') + ' · ' + st.cur.arr.keyName + (st.cur.arr.capo ? ' · capotraste ' + st.cur.arr.capo : ''), Math.round(W * 0.03), Math.round(H * 0.11));
+    c.fillText('Fingerstyle · ' + (S.voice === 'aco' ? 'Violão de aço' : 'Violão de náilon') + ' · ' + st.cur.arr.keyName + (st.cur.arr.capo ? ' · capotraste ' + st.cur.arr.capo : ''), tx, cd.y + Math.round(H * 0.11));
     c.restore();
   }
 
   /* ---------- edição: título, CTAs, marca, tela final ---------- */
+  // texto com espaçamento entre letras (mantém o kerning da fonte)
+  function spaced(c, txt, x, y, ls) {
+    for (var i = 0; i < txt.length; i++) c.fillText(txt[i], x + c.measureText(txt.slice(0, i)).width + i * ls, y);
+  }
+  function spacedW(c, txt, ls) { return c.measureText(txt).width + Math.max(0, txt.length - 1) * ls; }
+
+  // Medidas do quadro de referência (1280x720), escaladas por s = H/720:
+  // fonte Montserrat Bold 77 px (altura da maiúscula 54 px) · faixas brancas de 91 px com passo de 100 px, 1ª em x=146, y=198 ·
+  // texto a 21 px da borda esquerda e 19 px da direita · colchete vermelho x 97–257, y 148–537, traço 18 px, canto externo 20 px.
   function drawTitle(c, W, H, t) {
     var D = C.tituloSeg || 4.5; if (t > D + 0.6) return;
-    var lines = (C.titulo || []).map(function (s) { return String(s).replace('{n}', pad3(st.cur.h.n)); }).filter(Boolean); if (!lines.length) return;
-    var fs = Math.round(H * 0.043), bh = Math.round(fs * 1.3), gap = Math.max(3, Math.round(H * 0.004));
-    c.save(); c.font = '800 ' + fs + 'px ' + SANS;
-    var ws = lines.map(function (s) { return Math.min(c.measureText(s).width + fs * 0.7, W * 0.7); });
-    var totH = bh * lines.length + gap * (lines.length - 1), bx = Math.round(W * 0.05), top = Math.round(H * 0.3);
-    var out = ease((t - D) / 0.45), inB = ease(t / 0.3), sw = Math.round(fs * 0.2), r = fs * 0.55;
-    // colchete vermelho
-    var L = bx - fs * 0.85, T = top - fs * 0.55, B = top + totH + fs * 0.55, R = bx + fs * 1.1;
-    c.globalAlpha = inB * (1 - out); c.translate(-(1 - inB) * 50 - out * 80, 0);
-    c.strokeStyle = RED(); c.lineWidth = sw; c.lineJoin = 'round'; c.lineCap = 'butt';
-    c.beginPath(); c.moveTo(R, T); c.lineTo(L + r, T); c.arcTo(L, T, L, T + r, r); c.lineTo(L, B - r); c.arcTo(L, B, L + r, B, r); c.lineTo(R, B); c.stroke();
-    c.translate((1 - inB) * 50 + out * 80, 0);
-    lines.forEach(function (s, i) {
+    var lines = (C.titulo || []).map(function (q) { return String(q).replace('{n}', pad3(st.cur.h.n)); }).filter(Boolean); if (!lines.length) return;
+    var s = H / 720, fs = 77 * s, bh = 91 * s, pitch = 100 * s, bx = 146 * s, top = 198 * s, ls = -1.2 * s, n = lines.length;
+    var out = ease((t - D) / 0.45), inB = ease(t / 0.3);
+    c.save(); c.font = '700 ' + fs + 'px ' + SANS;
+    var ws = lines.map(function (q) { return Math.min(spacedW(c, q, ls) + 40 * s, W * 0.8); });
+    // colchete (retângulo vermelho fechado; as faixas brancas cobrem o meio dele)
+    var sw = 18 * s, L = 97 * s + sw / 2, T = top - 50 * s + sw / 2, R = 257 * s - sw / 2, B = top + (n - 1) * pitch + bh + 48 * s - sw / 2;
+    c.save(); c.globalAlpha = inB * (1 - out); c.translate(-(1 - inB) * 50 * s - out * 80 * s, 0);
+    c.strokeStyle = RED(); c.lineWidth = sw; rr(c, L, T, R - L, B - T, 11 * s); c.stroke(); c.restore();
+    lines.forEach(function (q, i) {
       var p = ease((t - 0.14 - i * 0.1) / 0.5) * (1 - out), w = ws[i]; if (p <= 0.001) return;
-      var y = top + i * (bh + gap);
-      c.save(); c.globalAlpha = 1; c.beginPath(); c.rect(bx - 2, y - 2, w * p + 4, bh + 4); c.clip();
+      var y = top + i * pitch;
+      c.save(); c.beginPath(); c.rect(bx - 2, y - 2, w * p + 4, bh + 4); c.clip();
       c.fillStyle = '#fff'; c.fillRect(bx, y, w, bh);
-      c.fillStyle = '#000'; c.textBaseline = 'alphabetic'; c.font = '800 ' + fs + 'px ' + SANS; c.fillText(s, bx + fs * 0.35, y + bh * 0.74, w - fs * 0.4);
+      c.fillStyle = '#000'; c.textBaseline = 'alphabetic'; c.font = '700 ' + fs + 'px ' + SANS; spaced(c, q, bx + 21 * s, y + 67 * s, ls);
       c.restore();
     });
     c.restore();
@@ -143,14 +154,16 @@
     c.restore();
   }
 
+  // logo como no quadro de referência: x=776/1280, y=22/720, altura 98/720 (ajustável em edicao-config.js)
   function drawMarca(c, W, H) {
     var M = C.marca; if (!M || M.ativo === false || !st.logo || !st.logo.complete || !st.logo.naturalWidth) return;
-    var ih = Math.round(H * 0.058 * (M.tamanho || 1)), iw = Math.round(ih * st.logo.naturalWidth / st.logo.naturalHeight), pd = Math.round(H * 0.005), mg = Math.round(H * 0.012);
-    var pos = M.posicao || 'topo-direita', right = pos.indexOf('direita') >= 0, bottom = pos.indexOf('baixo') >= 0;
-    var bw = iw + pd * 2, bh = ih + pd * 2, x = right ? W - mg - bw : mg, y = bottom ? H - mg - bh : mg;
-    c.save(); c.globalAlpha = M.opacidade == null ? 0.95 : M.opacidade;
-    rr(c, x, y, bw, bh, pd * 1.6); c.fillStyle = 'rgba(247,238,214,.9)'; c.fill();
-    c.drawImage(st.logo, x + pd, y + pd, iw, ih); c.restore();
+    var ih = Math.round(H * (M.altura || 0.136) * (M.tamanho || 1)), iw = Math.round(ih * st.logo.naturalWidth / st.logo.naturalHeight);
+    var x = Math.round(W * (M.x == null ? 0.606 : M.x)), y = Math.round(H * (M.y == null ? 0.031 : M.y));
+    c.save(); c.globalAlpha = M.opacidade == null ? 1 : M.opacidade;
+    if (st.view === 'guitar' || st.outro) {       // fundo escuro: placa creme atrás do logo
+      var pd = Math.round(H * 0.008); rr(c, x - pd, y - pd, iw + pd * 2, ih + pd * 2, pd * 2); c.fillStyle = 'rgba(247,238,214,.93)'; c.fill();
+    }
+    c.drawImage(st.logo, x, y, iw, ih); c.restore();
   }
 
   function drawOutro(c, W, H, t) {
@@ -176,7 +189,7 @@
   /* ---------- quadro ---------- */
   function frame(now) {
     var c = st.ctx, W = st.cv.width, H = st.cv.height, t = (now - st.t0) / 1000;
-    c.fillStyle = C.corFundo || '#0b1030'; c.fillRect(0, 0, W, H);
+    c.fillStyle = C.corFundo || '#FF6EBD'; c.fillRect(0, 0, W, H);
     if (st.outro) { drawOutro(c, W, H, (now - st.outro) / 1000); drawMarca(c, W, H); return; }
     var fade = ease((now - st.passT0) / 600);
     c.save(); c.globalAlpha = Math.max(0.001, fade);
@@ -192,6 +205,14 @@
     var now = performance.now(); if (now - st.last < st.gap) return; st.last = now;
     try { frame(now); } catch (e) { console.warn('quadro:', e); }
     if (st.onTick) st.onTick((now - st.t0) / 1000);
+  }
+
+  var fontOk = null;
+  function fontP() {
+    if (fontOk) return fontOk;
+    try { var f = new FontFace('MontserratCCB', 'url(montserrat-700.woff2)', { weight: '700' }); fontOk = f.load().then(function () { document.fonts.add(f); }, function () { }); }
+    catch (e) { fontOk = Promise.resolve(); }
+    return fontOk;
   }
 
   /* ---------- áudio da venda (sua voz) ---------- */
@@ -252,7 +273,7 @@
       });
     }
     var done = new Promise(function (resolve) { rec.onstop = resolve; });
-    var audioP = S0.edit ? loadAudio(actx) : Promise.resolve(null);
+    var audioP = fontP().then(function () { return S0.edit ? loadAudio(actx) : null; });
 
     return audioP.then(function (b) { outroBuf = b; }).then(function () {
       S0.t0 = S0.passT0 = performance.now(); frame(S0.t0);

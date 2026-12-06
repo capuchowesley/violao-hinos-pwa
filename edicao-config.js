@@ -3,11 +3,11 @@ window.EDICAO_CFG = {
   // --- Vídeo ---
   altura: 1080,                      // 1080 (Full HD) ou 720 (mais leve para celulares fracos)
   fps: 30,
-  corFundo: '#0b1030',               // cor de fundo/margem (mesma azul-marinho do outro app)
+  corFundo: '#FF6EBD',               // rosa do fundo/margem (partitura e violão)
   corDestaque: '#e10600',            // vermelho da barra do título, dos avisos e do botão final
 
   // --- Título animado no começo ({n} = número do hino) ---
-  titulo: ['Hino {n}', 'Fingerstyle CCB', 'by Wesley Capucho'],
+  titulo: ['Hino {n}', 'Fingerstyle CCB', 'por Wesley Capucho'],
   tituloSeg: 4.5,                    // quantos segundos fica na tela
 
   // --- CTAs (avisos) ao longo do vídeo, um de cada vez, em ciclo ---
@@ -26,9 +26,10 @@ window.EDICAO_CFG = {
   marca: {
     ativo: true,
     arquivo: 'marca.png',
-    posicao: 'topo-direita',         // 'topo-direita' | 'topo-esquerda' | 'baixo-direita' | 'baixo-esquerda'
-    tamanho: 1,                      // 1 = padrão; 0.8 menor, 1.3 maior
-    opacidade: 0.95
+    x: 0.606, y: 0.031,              // posição (fração da largura/altura do vídeo) — igual ao quadro de referência
+    altura: 0.136,                   // altura do logo (fração da altura do vídeo)
+    tamanho: 1,                      // multiplicador: 0.8 menor, 1.3 maior
+    opacidade: 1
   },
 
   // --- Final do hino: tela de venda + seu áudio (audio/venda.mp3) ---
