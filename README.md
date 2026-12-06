@@ -34,7 +34,7 @@ Na área de execução, toque em **🎬 Vídeo**: o app toca o hino e grava sozi
 | `sheet.js` | partitura 16:9: pauta, letra, diagramas e tablatura |
 | `guitar.js` | violão animado (náilon e aço) |
 | `audio.js` | síntese do violão (Karplus-Strong) e reprodução sincronizada |
-| `video.js`, `edicao-config.js`, `marca.png`, `audio/venda.mp3` | vídeo editado: gravação, título, CTAs, marca d'água e áudio de venda |
+| `video.js`, `edicao-config.js`, `marca.png` + `marca-escura.png`, `audio/venda.mp3` | vídeo editado: gravação, título, CTAs, marca d'água e áudio de venda |
 | `pdf.js` | exportação em PDF com marca d'água (para trocar o nome, altere `MARK` no início do arquivo) |
 | `vexflow.js` | biblioteca de notação musical (VexFlow 4.2.5, licença MIT) |
 | `hinos.json` | os 480 hinos convertidos dos MXL (melodia, letra, acordes, repetições) |

@@ -1,10 +1,10 @@
 /* Service worker — cache offline do aplicativo.
  * Ao publicar uma nova versão, mude VERSION para forçar atualização. */
-const VERSION = 'v9';
+const VERSION = 'v11';
 const CACHE = 'violao-hinos-' + VERSION;
 const FILES = [
   './', 'index.html', 'app.css', 'app.js', 'arranger.js', 'audio.js', 'sheet.js', 'guitar.js', 'pdf.js',
-  'vexflow.js', 'hinos.json', 'manifest.webmanifest', 'video.js', 'edicao-config.js', 'marca.png', 'montserrat-700.woff2',
+  'vexflow.js', 'hinos.json', 'manifest.webmanifest', 'video.js', 'edicao-config.js', 'marca.png', 'marca-escura.png', 'montserrat-700.woff2',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'
 ];
 
