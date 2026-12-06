@@ -13,6 +13,9 @@ Aplicativo instalável (PWA) para **executar os 480 hinos do Hinário nº 5 em v
 - **Baixar PDF** (botão **⬇ PDF** na barra de cima da área de execução): gera um PDF A4 paisagem do hino como está sendo executado (tom, capotraste, dedilhado e tablatura atuais), uma página por tela da partitura, mais uma página de **letra completa** (todas as estrofes e o coro). Todas as páginas levam a marca d'água **Wesley Capucho**: pequena no rodapé e várias marcas diagonais quase transparentes ao longo da página. Funciona offline, sem bibliotecas externas.
 - **Modo vídeo** (botão ⛶): esconde as barras e deixa só a partitura 16:9 + violão, para gravar a tela.
 
+## Baixar vídeo editado (botão 🎬 Vídeo)
+Na área de execução, toque em **🎬 Vídeo**: o app toca o hino e grava sozinho, com o som do violão, um arquivo **MP4/WebM** que baixa no final. A edição é contínua: **título animado** (Hino 194 / Fingerstyle CCB / by Wesley Capucho), **CTAs** em ciclo (inscrição, like, compartilhar, pedir hino), **marca d'água** (logo) e, no fim, a **tela de venda com a sua voz** (`audio/venda.mp3`). Em ⚙ Configurações (Vídeo) escolha: *partitura e depois só o violão* (padrão), só a partitura ou só o violão; e ligue/desligue a edição. Textos, tempos, cores e posições: `edicao-config.js`. Mantenha a tela aberta durante a gravação.
+
 ## Como publicar no GitHub Pages (pelo celular)
 
 1. Crie um repositório novo (ex.: `violao-hinos`).
@@ -31,6 +34,7 @@ Aplicativo instalável (PWA) para **executar os 480 hinos do Hinário nº 5 em v
 | `sheet.js` | partitura 16:9: pauta, letra, diagramas e tablatura |
 | `guitar.js` | violão animado (náilon e aço) |
 | `audio.js` | síntese do violão (Karplus-Strong) e reprodução sincronizada |
+| `video.js`, `edicao-config.js`, `marca.png`, `audio/venda.mp3` | vídeo editado: gravação, título, CTAs, marca d'água e áudio de venda |
 | `pdf.js` | exportação em PDF com marca d'água (para trocar o nome, altere `MARK` no início do arquivo) |
 | `vexflow.js` | biblioteca de notação musical (VexFlow 4.2.5, licença MIT) |
 | `hinos.json` | os 480 hinos convertidos dos MXL (melodia, letra, acordes, repetições) |
